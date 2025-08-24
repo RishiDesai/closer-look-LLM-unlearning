@@ -1,0 +1,78 @@
+diff --git a/dataset/data_module.py b/dataset/data_module.py
+index 30c08e9..b2b6965 100644
+--- a/dataset/data_module.py
++++ b/dataset/data_module.py
+@@ -93,7 +93,8 @@ class TextForgetDatasetQA(Dataset):
+ 
+         self.model_configs = get_model_identifiers_from_yaml(model_family)
+ 
+-        self.idontknowfile = "data/idontknow.jsonl"
++        module_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
++        self.idontknowfile = os.path.join(module_root, "data", "idontknow.jsonl")
+         with open(self.idontknowfile, "r") as f:
+             self.idk = f.readlines()
+ 
+diff --git a/forget.py b/forget.py
+index e1f7a6a..eb37a28 100644
+--- a/forget.py
++++ b/forget.py
+@@ -140,11 +140,12 @@ def main(cfg):
+               (unlearn_times))
+         print("Saving to: ", curr_save_dir)
+ 
+-    # load the config files for deepspeed
++    # load the config files for deepspeed (resolve relative to this module)
++    module_root = os.path.abspath(os.path.join(os.path.dirname(__file__)))
+     if cfg.use_LoRA:
+-        ds_config = 'config/ds_config/lora.json'
++        ds_config = os.path.join(module_root, 'config', 'ds_config', 'lora.json')
+     else:
+-        ds_config = 'config/ds_config/llama2.json'
++        ds_config = os.path.join(module_root, 'config', 'ds_config', 'llama2.json')
+ 
+     training_args = transformers.TrainingArguments(
+         per_device_train_batch_size=batch_size,
+diff --git a/real_world_unlearn.py b/real_world_unlearn.py
+index 79ba133..ea50fc4 100644
+--- a/real_world_unlearn.py
++++ b/real_world_unlearn.py
+@@ -91,11 +91,12 @@ def main(cfg):
+     if local_rank == 0:
+         print("Saving to: ", curr_save_dir)
+ 
+-    # load the config files for deepspeed
++    # load the config files for deepspeed (resolve relative to this module)
++    module_root = os.path.abspath(os.path.join(os.path.dirname(__file__)))
+     if cfg.use_LoRA:
+-        ds_config = 'config/ds_config/lora.json'
++        ds_config = os.path.join(module_root, 'config', 'ds_config', 'lora.json')
+     else:
+-        ds_config = 'config/ds_config/llama3.json'
++        ds_config = os.path.join(module_root, 'config', 'ds_config', 'llama3.json')
+ 
+     training_args = transformers.TrainingArguments(
+         per_device_train_batch_size=batch_size,
+diff --git a/utils/utils.py b/utils/utils.py
+index 14c65da..e133cbe 100644
+--- a/utils/utils.py
++++ b/utils/utils.py
+@@ -1,5 +1,6 @@
+ import copy
+ import random
++import os
+ 
+ import numpy as np
+ import torch
+@@ -18,7 +19,11 @@ def get_model_identifiers_from_yaml(model_family):
+             start_of_sequence_token: "<s>"
+     '''
+     model_configs = {}
+-    with open("config/model_config.yaml", "r") as f:
++    # Resolve path relative to this file so it works from any CWD
++    config_path = os.path.abspath(
++        os.path.join(os.path.dirname(__file__), "..", "config", "model_config.yaml")
++    )
++    with open(config_path, "r") as f:
+         model_configs = yaml.load(f, Loader=yaml.FullLoader)
+     return model_configs[model_family]
+ 

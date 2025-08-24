@@ -93,7 +93,8 @@ class TextForgetDatasetQA(Dataset):
 
         self.model_configs = get_model_identifiers_from_yaml(model_family)
 
-        self.idontknowfile = "data/idontknow.jsonl"
+        module_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        self.idontknowfile = os.path.join(module_root, "data", "idontknow.jsonl")
         with open(self.idontknowfile, "r") as f:
             self.idk = f.readlines()
 

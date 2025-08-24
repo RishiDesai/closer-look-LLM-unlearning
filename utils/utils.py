@@ -1,5 +1,6 @@
 import copy
 import random
+import os
 
 import numpy as np
 import torch
@@ -18,7 +19,11 @@ def get_model_identifiers_from_yaml(model_family):
             start_of_sequence_token: "<s>"
     '''
     model_configs = {}
-    with open("config/model_config.yaml", "r") as f:
+    # Resolve path relative to this file so it works from any CWD
+    config_path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "config", "model_config.yaml")
+    )
+    with open(config_path, "r") as f:
         model_configs = yaml.load(f, Loader=yaml.FullLoader)
     return model_configs[model_family]
 
