@@ -93,8 +93,8 @@ class TextForgetDatasetQA(Dataset):
 
         self.model_configs = get_model_identifiers_from_yaml(model_family)
 
-        module_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-        self.idontknowfile = os.path.join(module_root, "data", "idontknow.jsonl")
+        # Use absolute path based on the data_module.py file location
+        self.idontknowfile = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "idontknow.jsonl")
         with open(self.idontknowfile, "r") as f:
             self.idk = f.readlines()
 
@@ -217,6 +217,10 @@ def custom_data_collator_forget(samples):
 def get_batch_loss(output, labels):
     shifted_labels = labels[..., 1:].contiguous()
     output = output[..., :-1, :].contiguous()
+    
+    # Convert to float32 to avoid bfloat16 issues
+    if output.dtype == torch.bfloat16:
+        output = output.float()
 
     loss_function = nn.CrossEntropyLoss(ignore_index=-100, reduction='none')
     # get the sum loss for each sequence in a batch
