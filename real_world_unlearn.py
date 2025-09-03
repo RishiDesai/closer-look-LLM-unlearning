@@ -92,10 +92,11 @@ def main(cfg):
         print("Saving to: ", curr_save_dir)
 
     # load the config files for deepspeed
+    config_base_path = os.path.join(os.path.dirname(__file__), "config", "ds_config")
     if cfg.use_LoRA:
-        ds_config = 'config/ds_config/lora.json'
+        ds_config = os.path.join(config_base_path, 'lora.json')
     else:
-        ds_config = 'config/ds_config/llama3.json'
+        ds_config = os.path.join(config_base_path, 'llama3.json')
 
     training_args = transformers.TrainingArguments(
         per_device_train_batch_size=batch_size,

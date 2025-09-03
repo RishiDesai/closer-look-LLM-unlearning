@@ -1,4 +1,5 @@
 import copy
+import os
 import random
 
 import numpy as np
@@ -18,7 +19,9 @@ def get_model_identifiers_from_yaml(model_family):
             start_of_sequence_token: "<s>"
     '''
     model_configs = {}
-    with open("config/model_config.yaml", "r") as f:
+    # Use absolute path based on the utils.py file location
+    config_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config", "model_config.yaml")
+    with open(config_path, "r") as f:
         model_configs = yaml.load(f, Loader=yaml.FullLoader)
     return model_configs[model_family]
 

@@ -153,6 +153,11 @@ def gd_loss(model, inputs):
 def get_batch_loss(logits, labels):
     shifted_labels = labels[..., 1:].contiguous()
     logits = logits[..., :-1, :].contiguous()
+    
+    # Convert to float32 to avoid bfloat16 issues
+    if logits.dtype == torch.bfloat16:
+        logits = logits.float()
+    
     loss_function = nn.CrossEntropyLoss(ignore_index=-100, reduction='none')
     # get the sum loss for each sequence in a batch
     loss = loss_function(logits.transpose(-1, -2), shifted_labels).sum(dim=-1)
@@ -176,6 +181,10 @@ def get_me_loss(logits, labels):
     # Adjust logits and labels to exclude the last token
     labels = labels[:, 1:].clone()  # (bs, seq_len - 1)
     logits = logits[:, :-1, :]  # (bs, seq_len - 1, vocab_size)
+    
+    # Convert to float32 to avoid bfloat16 issues
+    if logits.dtype == torch.bfloat16:
+        logits = logits.float()
 
     soft_outputs = F.softmax(logits, dim=-1).view(-1, num_labels)  # (bs*seq_len, vocab_size)
     uniform_dist = torch.full_like(soft_outputs, 1.0 / num_labels).to(logits.device)  # (bs*seq_len, vocab_size)
